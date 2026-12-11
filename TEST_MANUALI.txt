@@ -1,9 +1,9 @@
-FREELDER 0.3.0 - Checklist Windows
+FREELDER 0.3.4 - Checklist Windows
 Eseguire prima Test_Freelder.cmd. Usare esclusivamente file di prova,
 mai documenti importanti o processi di sistema. Non avviare come amministratore.
 
 [ ] Il report automatico termina con Failures: 0 e codice esito 0.
-[ ] Build_Freelder.cmd termina con OK; il titolo mostra 0.3.0.
+[ ] Build_Freelder.cmd termina con OK; il titolo mostra 0.3.4.
 [ ] Trascina un file di prova su diversi punti della finestra; appare nella lista.
 [ ] Trascina una cartella di prova; scansione e nuovo scan funzionano.
 [ ] Apri un file di prova con un programma che ne impedisce la cancellazione;
@@ -37,18 +37,40 @@ PROVE AGGIUNTIVE 0.2.5 (solo dati temporanei)
 [ ] Ridimensiona alla dimensione minima e verifica che i pulsanti non si sovrappongano.
 
 PROVE AGGIUNTIVE 0.2.6
-[ ] Esegui i test: Failures: 0 (51 controlli in un percorso di test completo).
+[ ] Esegui i test: Failures: 0 (96 controlli in un percorso di test completo).
 [ ] Compila e avvia normalmente da una sessione non elevata: nessuna richiesta
     di elevazione dovuta al manifest. Non disabilitare le protezioni Windows.
-[ ] Verify_Freelder.cmd: Product Freelder, File version 0.3.0.0, SHA256
+[ ] Verify_Freelder.cmd: Product Freelder, File version 0.3.4.0, SHA256
     di 64 cifre esadecimali e stato firma (NotSigned se non firmato).
 [ ] Se compare un avviso, acquisisci schermata e controlla Cronologia
     protezione. Non autorizzare un file segnalato come minaccia.
 
-PROVE AGGIUNTIVE 0.2.7 / 0.3.0
+PROVE AGGIUNTIVE 0.2.7 / 0.3.1
 [ ] Avvia Freelder.exe per la prima volta e annota eventuali avvisi Windows.
 [ ] Premi English (o Italiano), chiudi e riapri; verifica la nuova lingua.
 [ ] Ripeti in entrambe le lingue: analisi, annullamento, report e conferme No.
 [ ] Verifica la persistenza della scelta dopo la chiusura e la nuova icona.
 [ ] Ridimensiona alla dimensione minima e controlla che i testi siano leggibili.
 [ ] Se compare un avviso, acquisisci schermata; non modificare le protezioni.
+
+PROVE AGGIUNTIVE 0.3.1
+[ ] Con un file di prova aperto in esclusiva, selezionalo con SFOGLIA FILE e avvia l'analisi senza sbloccarlo.
+[ ] Ripeti tramite doppio clic e inserimento del percorso completo.
+[ ] Controlla la lingua di tutti i testi dei due selettori in italiano e inglese.
+[ ] Verifica navigazione unità/cartelle, Su, Annulla e selezione cartella.
+[ ] Verifica che il motore segnali il blocco se il processo è identificabile.
+
+PROVE AGGIUNTIVE 0.3.2
+[ ] SFOGLIA FILE: incolla C:\Users\Public\Documents\Freelder-Demo\ e premi Vai.
+[ ] Ripeti con Invio e Analizza file: deve mostrare il contenuto della cartella.
+[ ] Seleziona locked-demo.txt mentre il processo di prova lo mantiene aperto.
+[ ] Ripeti con il percorso completo del file, senza sbloccarlo.
+[ ] SFOGLIA CARTELLA: incolla il percorso con barra finale e premi Analizza cartella.
+[ ] Ripeti senza barra finale e verifica che la cartella analizzata sia la stessa.
+
+PROVE AGGIUNTIVE 0.3.4 (NON PUBBLICARE PRIMA DELLA VERIFICA)
+[ ] Controllare che il selettore riporti Freelder 0.3.4 nel titolo.
+[ ] Provare il percorso di test con e senza barra finale e con il percorso completo del file.
+[ ] Ridimensionare entrambe le finestre; ripetere a 100%, 125%, 150% e 200% di scala, in entrambe le lingue, quando disponibili.
+[ ] Controllare che i pulsanti siano interamente visibili e che la lista non si sovrapponga alla barra comandi.
+[ ] Controllare anche il report diagnostico e la scansione del file bloccato.

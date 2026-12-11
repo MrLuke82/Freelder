@@ -15,7 +15,7 @@ if errorlevel 1 (
   if /i not "%~1"=="/ci" pause
   exit /b 1
 )
-echo Compilazione Freelder 0.3.0...
+echo Compilazione Freelder 0.3.4...
 "%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:"Freelder.ico" /win32manifest:"Freelder.manifest" /out:"%STAGE%\Freelder.exe" /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "Freelder.cs" "Language.cs"
 if errorlevel 1 goto fail
 move /y "%STAGE%\Freelder.exe" "Freelder.exe" >nul

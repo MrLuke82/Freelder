@@ -10,12 +10,12 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.3.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.3.4.0")]
 [assembly: System.Reflection.AssemblyTitle("Freelder")]
 [assembly: System.Reflection.AssemblyProduct("Freelder")]
 [assembly: System.Reflection.AssemblyDescription("Windows file and folder lock diagnostics")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.3.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.3.4")]
 
 namespace FreelderApp
 {
@@ -33,7 +33,7 @@ namespace FreelderApp
 
     internal sealed class MainForm : Form
     {
-        private readonly Panel dropPanel;
+        private readonly TableLayoutPanel dropPanel;
         private readonly Label dropTitle;
         private readonly Label dropPath;
         private readonly Label statusLabel;
@@ -59,10 +59,9 @@ namespace FreelderApp
 
         public MainForm()
         {
-            Text = "Freelder 0.3.0";
+            SuspendLayout();
+            Text = "Freelder 0.3.4";
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(760, 540);
-            Size = new Size(900, 620);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             BackColor = Color.FromArgb(246, 247, 249);
             AllowDrop = true;
@@ -71,13 +70,10 @@ namespace FreelderApp
             title.Text = "FREELDER";
             title.Font = new Font("Segoe UI Semibold", 19F, FontStyle.Bold);
             title.AutoSize = true;
-            title.Location = new Point(24, 18);
-            Controls.Add(title);
 
             var languageButton = new Button();
             languageButton.Text = Language.IsEnglish ? "Italiano" : "English";
-            languageButton.SetBounds(ClientSize.Width - 138, 20, 110, 30);
-            languageButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
             languageButton.Click += delegate
             {
                 try
@@ -92,7 +88,7 @@ namespace FreelderApp
                         "Freelder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
-            Controls.Add(languageButton);
+
             try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
             catch (ArgumentException) { }
             catch (IOException) { }
@@ -101,101 +97,53 @@ namespace FreelderApp
             subtitle.Text = Language.Text("Scopri cosa blocca file e cartelle e prova a liberarli in sicurezza.", "Find out what locks files and folders and try to release them safely.");
             subtitle.AutoSize = true;
             subtitle.ForeColor = Color.DimGray;
-            subtitle.Location = new Point(28, 57);
-            Controls.Add(subtitle);
 
-            dropPanel = new Panel();
-            dropPanel.Left = 28;
-            dropPanel.Top = 92;
-            dropPanel.Width = ClientSize.Width - 56;
-            dropPanel.Height = 150;
-            dropPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            dropPanel = new TableLayoutPanel();
+
             dropPanel.BackColor = Color.White;
             dropPanel.BorderStyle = BorderStyle.FixedSingle;
             dropPanel.AllowDrop = true;
-            Controls.Add(dropPanel);
 
             dropTitle = new Label();
             dropTitle.Text = Language.Text("Trascina qui il file o la cartella che vuoi liberare", "Drop the file or folder you want to unlock here");
             dropTitle.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
             dropTitle.AutoSize = false;
-            dropTitle.Size = new Size(dropPanel.Width - 48, 34);
-            dropTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            dropTitle.Location = new Point(24, 34);
-            dropPanel.Controls.Add(dropTitle);
 
             var dropHint = new Label();
             dropHint.Text = Language.Text("Freelder analizzerà la risorsa e mostrerà i processi che la stanno usando.", "Freelder will scan the item and show the processes using it.");
             dropHint.AutoSize = false;
-            dropHint.Size = new Size(dropPanel.Width - 52, 22);
-            dropHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
             dropHint.ForeColor = Color.DimGray;
-            dropHint.Location = new Point(26, 65);
-            dropPanel.Controls.Add(dropHint);
 
             dropPath = new Label();
             dropPath.Text = Language.Text("Nessun elemento selezionato", "No item selected");
             dropPath.AutoEllipsis = true;
-            dropPath.Left = 26;
-            dropPath.Top = 116;
-            dropPath.Width = dropPanel.Width - 52;
-            dropPath.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
+
             dropPath.ForeColor = Color.FromArgb(60, 90, 120);
-            dropPanel.Controls.Add(dropPath);
 
             browseFileButton = new Button();
             browseFileButton.Text = Language.Text("SFOGLIA FILE…", "BROWSE FILE…");
-            browseFileButton.Width = 130;
-            browseFileButton.Height = 30;
-            browseFileButton.Left = dropPanel.Width - 308;
-            browseFileButton.Top = 82;
-            browseFileButton.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+
             browseFileButton.Click += BrowseFileButton_Click;
-            dropPanel.Controls.Add(browseFileButton);
 
             browseButton = new Button();
             browseButton.Text = Language.Text("SFOGLIA CARTELLA…", "BROWSE FOLDER…");
-            browseButton.Width = 140;
-            browseButton.Height = 30;
-            browseButton.Left = dropPanel.Width - 168;
-            browseButton.Top = 82;
-            browseButton.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+
             browseButton.Click += BrowseButton_Click;
-            dropPanel.Controls.Add(browseButton);
 
             statusLabel = new Label();
-            statusLabel.Left = 28;
-            statusLabel.Top = 260;
-            statusLabel.Width = ClientSize.Width - 56;
-            statusLabel.Height = 44;
-            statusLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
             statusLabel.Text = Language.Text("Trascina un file o una cartella per iniziare.", "Drop a file or folder to get started.");
             statusLabel.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
-            Controls.Add(statusLabel);
 
             scanProgress = new ProgressBar();
-            scanProgress.Left = 28;
-            scanProgress.Top = 305;
-            scanProgress.Width = ClientSize.Width - 56;
-            scanProgress.Height = 16;
-            scanProgress.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            Controls.Add(scanProgress);
 
             countLabel = new Label();
-            countLabel.Left = 28;
-            countLabel.Top = 326;
-            countLabel.Width = ClientSize.Width - 56;
-            countLabel.Height = 20;
-            countLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
             countLabel.Text = Language.Text("File: 0 | Cartelle: 0", "Files: 0 | Folders: 0");
-            Controls.Add(countLabel);
 
             resultList = new ListView();
-            resultList.Left = 28;
-            resultList.Top = 350;
-            resultList.Width = ClientSize.Width - 56;
-            resultList.Height = ClientSize.Height - 430;
-            resultList.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
             resultList.View = View.Details;
             resultList.FullRowSelect = true;
             resultList.GridLines = true;
@@ -204,7 +152,6 @@ namespace FreelderApp
             resultList.Columns.Add("PID", 75);
             resultList.Columns.Add(Language.Text("File / risorsa", "File / resource"), 390);
             resultList.Columns.Add(Language.Text("Stato", "Status"), 180);
-            Controls.Add(resultList);
 
             resultContextMenu = new ContextMenuStrip();
             deleteFileMenuItem = new ToolStripMenuItem(Language.Text("Elimina file", "Delete file"));
@@ -216,53 +163,94 @@ namespace FreelderApp
 
             analyzeButton = new Button();
             analyzeButton.Text = Language.Text("ANALIZZA DI NUOVO", "SCAN AGAIN");
-            analyzeButton.Width = 170;
-            analyzeButton.Height = 38;
-            analyzeButton.Left = 28;
-            analyzeButton.Top = ClientSize.Height - 66;
-            analyzeButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+
             analyzeButton.Enabled = false;
             analyzeButton.Click += delegate { StartAnalysis(); };
-            Controls.Add(analyzeButton);
 
             freeButton = new Button();
             freeButton.Text = Language.Text("LIBERA!", "UNLOCK!");
-            freeButton.Width = 180;
-            freeButton.Height = 42;
-            freeButton.Left = ClientSize.Width - 208;
-            freeButton.Top = ClientSize.Height - 70;
-            freeButton.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
+
             freeButton.Enabled = false;
             freeButton.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
             freeButton.Click += FreeButton_Click;
-            Controls.Add(freeButton);
 
             cancelButton = new Button();
             cancelButton.Text = Language.Text("INTERROMPI", "CANCEL");
-            cancelButton.SetBounds(208, ClientSize.Height - 66, 115, 38);
-            cancelButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+
             cancelButton.Enabled = false;
             cancelButton.Click += delegate { RequestCancel(); };
-            Controls.Add(cancelButton);
 
             reportButton = new Button();
             reportButton.Text = "REPORT";
-            reportButton.SetBounds(333, ClientSize.Height - 66, 100, 38);
-            reportButton.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+
             reportButton.Enabled = false;
             reportButton.Click += ExportReport;
-            Controls.Add(reportButton);
 
-
-
-            EnableDropOnControlTree(this);
-
+            AutoScaleMode = AutoScaleMode.Font;
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            MinimumSize = new Size(Math.Min(760, area.Width), Math.Min(540, area.Height));
+            Size = new Size(Math.Min(940, area.Width), Math.Min(660, area.Height));
+            var shell = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 8 };
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            for (int i = 0; i < 8; i++) shell.RowStyles.Add(new RowStyle(i == 6 ? SizeType.Percent : SizeType.AutoSize, i == 6 ? 100F : 0F));
+            var header = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            title.Dock = DockStyle.Fill; title.Margin = new Padding(0, 0, 8, 0);
+            FitButton(languageButton, 110, 34);
+            header.Controls.Add(title, 0, 0); header.Controls.Add(languageButton, 1, 0);
+            subtitle.Dock = DockStyle.Fill; subtitle.Margin = new Padding(0, 2, 0, 8);
+            dropPanel.Padding = new Padding(12); dropPanel.ColumnCount = 1; dropPanel.RowCount = 4;
+            dropPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            for (int i = 0; i < 4; i++) dropPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            dropPanel.AutoSize = true; dropPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink; dropPanel.Dock = DockStyle.Fill; dropPanel.Margin = new Padding(0, 0, 0, 8);
+            dropTitle.AutoSize = true; dropTitle.Dock = DockStyle.Fill; dropTitle.Margin = new Padding(0, 0, 0, 4);
+            dropHint.AutoSize = true; dropHint.Dock = DockStyle.Fill; dropHint.Margin = new Padding(0, 0, 0, 4);
+            var browse = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Margin = new Padding(0) };
+            FitButton(browseFileButton, 140, 34); FitButton(browseButton, 160, 34);
+            browse.Controls.Add(browseButton); browse.Controls.Add(browseFileButton);
+            dropPath.AutoSize = false; dropPath.Dock = DockStyle.Fill; dropPath.Height = 22; dropPath.Margin = new Padding(0, 4, 0, 0);
+            dropPanel.Controls.Add(dropTitle, 0, 0); dropPanel.Controls.Add(dropHint, 0, 1); dropPanel.Controls.Add(browse, 0, 2); dropPanel.Controls.Add(dropPath, 0, 3);
+            statusLabel.Dock = DockStyle.Fill; statusLabel.Height = 44; statusLabel.Margin = new Padding(0, 0, 0, 4);
+            scanProgress.Dock = DockStyle.Fill; scanProgress.Height = 16; scanProgress.Margin = new Padding(0, 0, 0, 4);
+            countLabel.Dock = DockStyle.Fill; countLabel.Height = 20; countLabel.Margin = new Padding(0, 0, 0, 4);
+            resultList.Dock = DockStyle.Fill; resultList.Margin = new Padding(0, 0, 0, 8);
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Margin = new Padding(0) };
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); actions.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var leftActions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0) };
+            FitButton(analyzeButton, 150, 38); FitButton(cancelButton, 110, 38); FitButton(reportButton, 95, 38); FitButton(freeButton, 148, 42);
+            leftActions.Controls.Add(analyzeButton); leftActions.Controls.Add(cancelButton); leftActions.Controls.Add(reportButton);
+            actions.Controls.Add(leftActions, 0, 0); actions.Controls.Add(freeButton, 1, 0);
+            shell.Controls.Add(header, 0, 0); shell.Controls.Add(subtitle, 0, 1); shell.Controls.Add(dropPanel, 0, 2); shell.Controls.Add(statusLabel, 0, 3); shell.Controls.Add(scanProgress, 0, 4); shell.Controls.Add(countLabel, 0, 5); shell.Controls.Add(resultList, 0, 6); shell.Controls.Add(actions, 0, 7);
+            Controls.Add(shell);
+            ResumeLayout(true);
             worker = new BackgroundWorker();
             worker.WorkerReportsProgress = true;
             worker.ProgressChanged += Worker_ProgressChanged;
             worker.DoWork += Worker_DoWork;
             FormClosing += MainForm_FormClosing;
             worker.RunWorkerCompleted += Worker_RunWorkerCompleted;
+            EnableDropOnControlTree(this);
+            Shown += delegate { FitToScreen(this); };
+        }
+
+        internal static void FitToScreen(Form form)
+        {
+            Rectangle area = Screen.FromControl(form).WorkingArea;
+            form.MinimumSize = new Size(Math.Min(form.MinimumSize.Width, area.Width), Math.Min(form.MinimumSize.Height, area.Height));
+            form.Size = new Size(Math.Min(form.Width, area.Width), Math.Min(form.Height, area.Height));
+            form.Location = new Point(Math.Max(area.Left, Math.Min(form.Left, area.Right - form.Width)), Math.Max(area.Top, Math.Min(form.Top, area.Bottom - form.Height)));
+        }
+
+        private static void FitButton(Button button, int width, int height)
+        {
+            button.Dock = DockStyle.None;
+            button.Anchor = AnchorStyles.None;
+            button.AutoSize = true;
+            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            button.MinimumSize = new Size(width, height);
+            button.Padding = new Padding(6, 3, 6, 3);
+            button.Margin = new Padding(3);
         }
 
         private void EnableDropOnControlTree(Control root)
@@ -285,7 +273,6 @@ namespace FreelderApp
             {
                 var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
 
-
                 if (paths != null && paths.Length > 0 && !String.IsNullOrWhiteSpace(paths[0]))
                 {
                     e.Effect = DragDropEffects.Copy;
@@ -298,14 +285,11 @@ namespace FreelderApp
         private void BrowseFileButton_Click(object sender, EventArgs e)
         {
             if (worker.IsBusy) return;
-            using (var dialog = new OpenFileDialog())
+            using (var dialog = new PathPicker(false))
             {
-                dialog.Title = Language.Text("Scegli il file da analizzare", "Select a file to scan");
-                dialog.CheckFileExists = true;
-                dialog.Multiselect = false;
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                currentPath = dialog.FileName;
-                dropPath.Text = currentPath;
+                currentPath = dialog.SelectedPath;
+                dropPath.Text = NativePath.ToDisplayPath(currentPath);
                 StartAnalysis();
             }
         }
@@ -313,13 +297,11 @@ namespace FreelderApp
         private void BrowseButton_Click(object sender, EventArgs e)
         {
             if (worker.IsBusy) return;
-            using (var dialog = new FolderBrowserDialog())
+            using (var dialog = new PathPicker(true))
             {
-                dialog.Description = Language.Text("Scegli la cartella da analizzare", "Select a folder to scan");
-                dialog.ShowNewFolderButton = false;
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 currentPath = dialog.SelectedPath;
-                dropPath.Text = currentPath;
+                dropPath.Text = NativePath.ToDisplayPath(currentPath);
                 StartAnalysis();
             }
         }
@@ -329,8 +311,6 @@ namespace FreelderApp
             if (worker.IsBusy || e.Data == null) return;
             var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
             if (paths == null || paths.Length == 0 || String.IsNullOrWhiteSpace(paths[0])) return;
-
-
 
             currentPath = paths[0];
             dropPath.Text = currentPath;
@@ -471,7 +451,6 @@ namespace FreelderApp
                 }
             }
             finally { resultList.EndUpdate(); }
-
 
             if (!lastResult.TargetIsDirectory && resultList.Items.Count == 0)
             {
@@ -941,6 +920,358 @@ namespace FreelderApp
         }
     }
 
+    internal sealed class PathPicker : Form
+    {
+        private readonly bool foldersOnly;
+        private readonly TextBox pathBox;
+        private readonly ListView entries;
+        private readonly Label status;
+        private readonly Button selectButton;
+        private readonly Button upButton;
+        private readonly Button goButton;
+        private readonly Button drivesButton;
+        private string directory;
+        private bool updating;
+        private bool closing;
+        private readonly BackgroundWorker loader = new BackgroundWorker();
+        private string pendingDirectory;
+        private bool pendingDrives;
+        public string SelectedPath { get; private set; }
+
+        private sealed class Listing
+        {
+            public readonly List<NativePath.Entry> Items = new List<NativePath.Entry>();
+            public int Error;
+        }
+
+        internal static bool TryPrepareInput(string raw, out string exact, out string display, out bool trailingSeparator)
+        {
+            exact = null;
+            display = null;
+            trailingSeparator = false;
+            if (String.IsNullOrEmpty(raw)) return false;
+            string input = raw.Trim('\r', '\n', '\t');
+            if (input.Length >= 2 && input[0] == '"' && input[input.Length - 1] == '"')
+                input = input.Substring(1, input.Length - 2);
+            string candidate = NativePath.ToDisplayPath(input);
+            if (String.IsNullOrEmpty(candidate)) return false;
+            if (input.StartsWith(@"\\?\", StringComparison.OrdinalIgnoreCase) &&
+                !input.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) &&
+                !(input.Length >= 7 && input[5] == ':' && input[6] == '\\')) return false;
+            bool driveRoot = candidate.Length == 3 && candidate[1] == ':' && candidate[2] == '\\';
+            trailingSeparator = !driveRoot && candidate.EndsWith("\\", StringComparison.Ordinal);
+            if (trailingSeparator)
+            {
+                if (candidate.EndsWith("\\\\", StringComparison.Ordinal)) return false;
+                input = input.Substring(0, input.Length - 1);
+            }
+            foreach (char c in input) if (Char.IsControl(c)) return false;
+            if (!NativePath.TryExactPath(input, out exact)) return false;
+            display = NativePath.ToDisplayPath(exact);
+            return true;
+        }
+
+        internal static bool IsOrdinaryPath(string display)
+        {
+            if (String.IsNullOrEmpty(display) || display.Length >= 248) return false;
+            string tail = display.StartsWith(@"\\", StringComparison.Ordinal) ? display.Substring(2) : display.Substring(3);
+            foreach (string part in tail.Split('\\'))
+            {
+                if (part.Length == 0) continue;
+                if (part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal)) return false;
+                string name = part.Split('.')[0].TrimEnd(' ').ToUpperInvariant();
+                if (name == "CON" || name == "PRN" || name == "AUX" || name == "NUL" || name == "CONIN$" || name == "CONOUT$") return false;
+                if (name.Length == 4 && (name.StartsWith("COM", StringComparison.Ordinal) || name.StartsWith("LPT", StringComparison.Ordinal)) &&
+                    "0123456789¹²³".IndexOf(name[3]) >= 0) return false;
+            }
+            return true;
+        }
+
+        internal static bool TryResolveInput(string raw, out string exact, out bool isDirectory, out int error)
+        {
+            isDirectory = false;
+            error = 123;
+            string display;
+            bool trailingSeparator;
+            if (!TryPrepareInput(raw, out exact, out display, out trailingSeparator)) return false;
+            bool found = false;
+            if (IsOrdinaryPath(display))
+            {
+                try
+                {
+                    isDirectory = (File.GetAttributes(display) & FileAttributes.Directory) != 0;
+                    found = true;
+                    error = 0;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                catch (ArgumentException) { }
+                catch (NotSupportedException) { }
+            }
+            if (!found)
+            {
+                string resolved;
+                if (!NativePath.TryResolve(exact, out resolved, out isDirectory, out error)) return false;
+                exact = resolved;
+            }
+            if (trailingSeparator && !isDirectory)
+            {
+                exact = null;
+                error = 267;
+                return false;
+            }
+            return true;
+        }
+
+        internal static bool ResolveAction(string raw, bool folders, bool go, out string exact, out bool navigate, out int error)
+        {
+            navigate = false;
+            bool isDirectory;
+            if (!TryResolveInput(raw, out exact, out isDirectory, out error))
+            {
+                string display;
+                bool trailingSeparator;
+                return !folders && (error == 5 || error == 32 || error == 33) &&
+                    TryPrepareInput(raw, out exact, out display, out trailingSeparator) && !trailingSeparator;
+            }
+            if (isDirectory && (go || !folders)) { navigate = true; return true; }
+            if (isDirectory == folders) return true;
+            error = 267;
+            return false;
+        }
+
+        internal static bool TrySelect(string raw, bool folders, out string exact, out int error)
+        {
+            bool navigate;
+            if (!ResolveAction(raw, folders, false, out exact, out navigate, out error)) return false;
+            if (!navigate) return true;
+            error = 267;
+            return false;
+        }
+
+        internal static string ParentOf(string path)
+        {
+            string display = NativePath.ToDisplayPath(path);
+            if (String.IsNullOrEmpty(display)) return null;
+            display = display.TrimEnd('\\');
+            if (display.StartsWith(@"\\", StringComparison.Ordinal))
+            {
+                int first = display.IndexOf('\\', 2);
+                if (first < 0 || display.IndexOf('\\', first + 1) < 0) return null;
+            }
+            int last = display.LastIndexOf('\\');
+            if (last < 0) return null;
+            return last == 2 && display[1] == ':' ? display.Substring(0, 3) : display.Substring(0, last);
+        }
+
+        internal static List<NativePath.Entry> ReadEntries(string path, bool folders, out int error)
+        {
+            var items = new List<NativePath.Entry>();
+            string exact;
+            bool isDirectory;
+            if (!TryResolveInput(path, out exact, out isDirectory, out error)) return items;
+            if (!isDirectory) { error = 267; return items; }
+            Action<NativePath.Entry> add = delegate(NativePath.Entry entry)
+            {
+                if (!folders || entry.IsDirectory) items.Add(entry);
+            };
+            string display = NativePath.ToDisplayPath(exact);
+            bool ordinary = IsOrdinaryPath(display);
+            error = NativePath.Enumerate(ordinary ? display : exact, CancellationToken.None, add);
+            if (error == 123 && items.Count == 0 && ordinary)
+                error = NativePath.Enumerate(exact, CancellationToken.None, add);
+            items.Sort(delegate(NativePath.Entry a, NativePath.Entry b)
+            {
+                if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
+                return StringComparer.OrdinalIgnoreCase.Compare(a.Path, b.Path);
+            });
+            return items;
+        }
+
+        public PathPicker(bool folders) : this(folders, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)) { }
+
+        internal PathPicker(bool folders, string initialDirectory)
+        {
+            foldersOnly = folders;
+            Text = "Freelder 0.3.4 - " + (folders ? Language.Text("Scegli una cartella", "Select a folder") : Language.Text("Scegli un file", "Select a file"));
+            StartPosition = FormStartPosition.CenterParent;
+            Font = new Font("Segoe UI", 9F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(246, 247, 249);
+            ShowInTaskbar = false;
+            MinimizeBox = false;
+            MaximizeBox = true;
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            MinimumSize = new Size(Math.Min(640, area.Width), Math.Min(420, area.Height));
+            Size = new Size(Math.Min(850, area.Width), Math.Min(590, area.Height));
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 5 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            Controls.Add(layout);
+            var hint = new Label { Text = Language.Text("Sfoglia o inserisci il percorso completo. Nessun file verrà aperto.", "Browse or enter the full path. No file contents will be opened."), AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 8) };
+            layout.Controls.Add(hint, 0, 0);
+            var nav = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0, 0, 0, 8) };
+            nav.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nav.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            nav.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nav.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            drivesButton = PickerButton("drivesButton", Language.Text("Unità", "Drives"), 78);
+            upButton = PickerButton("upButton", Language.Text("Su", "Up"), 62);
+            pathBox = new TextBox { Name = "pathBox", Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(4, 6, 4, 6) };
+            goButton = PickerButton("goButton", Language.Text("Vai", "Go"), 74);
+            nav.Controls.Add(drivesButton, 0, 0); nav.Controls.Add(upButton, 1, 0); nav.Controls.Add(pathBox, 2, 0); nav.Controls.Add(goButton, 3, 0);
+            layout.Controls.Add(nav, 0, 1);
+            entries = new ListView { Name = "entries", Dock = DockStyle.Fill, Margin = new Padding(0), View = View.Details, FullRowSelect = true, MultiSelect = false, HideSelection = false };
+            entries.Columns.Add(Language.Text("Nome", "Name"), 470);
+            entries.Columns.Add(Language.Text("Tipo", "Type"), 130);
+            entries.SizeChanged += delegate
+            {
+                if (closing || entries.Disposing || entries.IsDisposed || entries.Columns.Count < 2) return;
+                entries.Columns[0].Width = Math.Max(100, entries.ClientSize.Width - entries.Columns[1].Width - SystemInformation.VerticalScrollBarWidth - 4);
+            };
+            layout.Controls.Add(entries, 0, 2);
+            status = new Label { Name = "status", AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 8), MinimumSize = new Size(0, 36) };
+            layout.Controls.Add(status, 0, 3);
+            var footer = new FlowLayoutPanel { Name = "footer", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Margin = new Padding(0) };
+            selectButton = PickerButton("selectButton", folders ? Language.Text("Analizza cartella", "Scan folder") : Language.Text("Analizza file", "Scan file"), 150);
+            var cancel = PickerButton("cancelButton", Language.Text("Annulla", "Cancel"), 108);
+            cancel.DialogResult = DialogResult.Cancel;
+            footer.Controls.Add(cancel); footer.Controls.Add(selectButton);
+            layout.Controls.Add(footer, 0, 4);
+            CancelButton = cancel;
+            selectButton.Click += delegate { Choose(); };
+            drivesButton.Click += delegate { LoadDirectory(null); };
+            upButton.Click += delegate { LoadDirectory(ParentOf(directory)); };
+            goButton.Click += delegate { Go(); };
+            pathBox.KeyDown += delegate(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Go(); } };
+            entries.SelectedIndexChanged += delegate
+            {
+                if (closing || updating || entries.Disposing || entries.IsDisposed || entries.SelectedItems.Count != 1) return;
+                var entry = (NativePath.Entry)entries.SelectedItems[0].Tag;
+                pathBox.Text = NativePath.ToDisplayPath(entry.Path);
+            };
+            entries.ItemActivate += delegate
+            {
+                if (closing || entries.Disposing || entries.IsDisposed || entries.SelectedItems.Count != 1) return;
+                var entry = (NativePath.Entry)entries.SelectedItems[0].Tag;
+                pathBox.Text = NativePath.ToDisplayPath(entry.Path);
+                if (entry.IsDirectory) LoadDirectory(pathBox.Text); else Choose();
+            };
+            loader.DoWork += delegate(object sender, DoWorkEventArgs e)
+            {
+                var result = new Listing();
+                string target = e.Argument as string;
+                if (target == null)
+                {
+                    foreach (string drive in Directory.GetLogicalDrives()) result.Items.Add(new NativePath.Entry { Path = drive, IsDirectory = true });
+                }
+                else
+                {
+                    int error;
+                    result.Items.AddRange(ReadEntries(target, foldersOnly, out error));
+                    result.Error = error;
+                }
+                e.Result = result;
+            };
+            loader.RunWorkerCompleted += delegate(object sender, RunWorkerCompletedEventArgs e)
+            {
+                if (closing || IsDisposed || Disposing) return;
+                SetLoading(false);
+                if (e.Error != null) { directory = null; upButton.Enabled = false; status.Text = Language.Text("Impossibile elencare la cartella.", "Could not list the folder."); return; }
+                var result = (Listing)e.Result;
+                directory = pendingDrives ? null : pendingDirectory;
+                pathBox.Text = directory ?? String.Empty;
+                updating = true;
+                entries.BeginUpdate();
+                try
+                {
+                    entries.Items.Clear();
+                    foreach (var entry in result.Items)
+                    {
+                        string display = NativePath.ToDisplayPath(entry.Path);
+                        int index = display.LastIndexOf('\\');
+                        string name = index < 0 || index == display.Length - 1 ? display : display.Substring(index + 1);
+                        var row = new ListViewItem(name);
+                        row.SubItems.Add(entry.IsDirectory ? Language.Text("Cartella", "Folder") : Language.Text("File", "File"));
+                        row.Tag = entry;
+                        entries.Items.Add(row);
+                    }
+                }
+                finally { entries.EndUpdate(); updating = false; }
+                status.Text = result.Error == 0 ? Language.Text("Elementi: ", "Items: ") + result.Items.Count : Language.Text("Elenco non completo. Errore Win32: ", "Listing incomplete. Win32 error: ") + result.Error;
+                upButton.Enabled = directory != null;
+            };
+            FormClosing += delegate { closing = true; };
+            Shown += delegate { MainForm.FitToScreen(this); LoadDirectory(initialDirectory); };
+        }
+
+        private static Button PickerButton(string name, string text, int minWidth)
+        {
+            return new Button { Name = name, Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(minWidth, 34), Padding = new Padding(6, 3, 6, 3), Margin = new Padding(3), Anchor = AnchorStyles.None };
+        }
+
+        private void SetLoading(bool active)
+        {
+            entries.Enabled = drivesButton.Enabled = goButton.Enabled = selectButton.Enabled = pathBox.Enabled = !active;
+            upButton.Enabled = !active && directory != null;
+        }
+
+        private void LoadDirectory(string target)
+        {
+            if (loader.IsBusy) return;
+            pendingDrives = String.IsNullOrEmpty(target);
+            pendingDirectory = pendingDrives ? null : target;
+            updating = true;
+            try { entries.Items.Clear(); pathBox.Text = pendingDirectory ?? String.Empty; }
+            finally { updating = false; }
+            SetLoading(true);
+            status.Text = Language.Text("Caricamento…", "Loading…");
+            loader.RunWorkerAsync(pendingDirectory);
+        }
+
+        private void Go()
+        {
+            Act(true);
+        }
+
+        private void Choose()
+        {
+            Act(false);
+        }
+
+        private void Act(bool go)
+        {
+            if (loader.IsBusy) return;
+            string exact;
+            bool navigate;
+            int error;
+            if (!ResolveAction(pathBox.Text, foldersOnly, go, out exact, out navigate, out error))
+            {
+                string prepared, display;
+                bool trailing;
+                if (!TryPrepareInput(pathBox.Text, out prepared, out display, out trailing))
+                    status.Text = Language.Text("Sintassi non valida. Lunghezza: ", "Invalid path syntax. Length: ") + pathBox.Text.Length + ". " + Language.Text("Verifica il percorso assoluto.", "Check the absolute path.");
+                else
+                    status.Text = Language.Text("Impossibile accedere al percorso o tipo errato. Errore Win32: ", "Path metadata unavailable or wrong item type. Win32 error: ") + error;
+                status.Text += Language.Text(" | Elenco: ", " | Listing: ") + (directory ?? Language.Text("Unità", "Drives"));
+                return;
+            }
+            if (navigate)
+            {
+                LoadDirectory(NativePath.ToDisplayPath(exact));
+                return;
+            }
+            SelectedPath = exact;
+            DialogResult = DialogResult.OK;
+        }
+
+    }
+
     internal static class NativePath
     {
         private const uint INVALID_FILE_ATTRIBUTES = 0xFFFFFFFF;
@@ -1100,7 +1431,7 @@ namespace FreelderApp
         public static string Format(string path, string state, string status, ScanProgress progress, ScanResult result, TimeSpan elapsed)
         {
             var text = new StringBuilder();
-            text.AppendLine(Language.Text("Freelder 0.3.0 - Report diagnostico", "Freelder 0.3.0 - Diagnostic report"));
+            text.AppendLine(Language.Text("Freelder 0.3.4 - Report diagnostico", "Freelder 0.3.4 - Diagnostic report"));
             text.AppendLine(DateTime.Now.ToString("o"));
             text.AppendLine(Language.Text("Percorso: ", "Path: ") + NativePath.ToDisplayPath(path));
             text.AppendLine(Language.Text("Esito: ", "Result: ") + state);
@@ -1237,8 +1568,6 @@ namespace FreelderApp
     internal static class TargetScanner
     {
 
-
-
         private const int ERROR_ACCESS_DENIED = 5;
         private const int ERROR_SHARING_VIOLATION = 32;
         private const int ERROR_LOCK_VIOLATION = 33;
@@ -1364,7 +1693,6 @@ namespace FreelderApp
         public static bool StillReportsLock(ScanResult scan, LockItem item)
         {
 
-
             foreach (var row in scan.Items)
             {
                 if (row.ProcessId != item.ProcessId || row.ProcessStartTime != item.ProcessStartTime || row.IsProtected) continue;
@@ -1393,8 +1721,6 @@ namespace FreelderApp
             var seen = new HashSet<int>();
             foreach (var p in combined)
                 if (p.ProcessId > 0) seen.Add(p.ProcessId);
-
-
 
             foreach (var p in DirectHandleScanner.GetProcessesHoldingPath(path, token))
             {
@@ -1669,7 +1995,6 @@ namespace FreelderApp
             catch
             {
 
-
             }
             finally
             {
@@ -1705,8 +2030,6 @@ namespace FreelderApp
                 p = @"\\" + p.Substring(8);
             else if (p.StartsWith(@"\\?\", StringComparison.OrdinalIgnoreCase))
                 p = p.Substring(4);
-
-
 
             return p.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }

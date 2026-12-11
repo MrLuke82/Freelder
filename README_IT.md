@@ -6,9 +6,9 @@ Utility Windows leggera per analizzare file e cartelle bloccati, individuare i p
 
 ## Download e utilizzo
 
-Dopo la pubblicazione, scarica dalla sezione Releases del repository `Freelder-0.3.0-Windows.zip` e `SHA256SUMS.txt`. Estrai lo ZIP e avvia `Freelder.exe` normalmente. Sono richiesti Windows 10/11 e .NET Framework 4.x. Non è necessario installare il programma né creare un account.
+Scarica dalla sezione Releases del repository `Freelder-0.3.4-Windows.zip` e `SHA256SUMS.txt`. Estrai lo ZIP e avvia `Freelder.exe` normalmente. Sono richiesti Windows 10/11 e .NET Framework 4.x. Non è necessario installare il programma né creare un account.
 
-Trascina un file o una cartella nella finestra, oppure usa i pulsanti di selezione. Esamina i risultati e gli eventuali avvisi. LIBERA! propone la chiusura normale delle applicazioni e, con una conferma distinta, l'eventuale terminazione. Per eliminare definitivamente un singolo file verificato, usa il menu contestuale. Il pulsante della lingua permette di passare all'inglese o all'italiano dopo aver riaperto Freelder.
+Trascina un file o una cartella nella finestra, oppure usa i selettori interni bilingue: consentono di scegliere anche i file in uso senza aprirne il contenuto. Esamina i risultati e gli eventuali avvisi. LIBERA! propone la chiusura normale delle applicazioni e, con una conferma distinta, l'eventuale terminazione. Per eliminare definitivamente un singolo file verificato, usa il menu contestuale. Il pulsante della lingua permette di passare all'inglese o all'italiano dopo aver riaperto Freelder.
 
 ## Sicurezza
 
@@ -18,7 +18,7 @@ Freelder non modifica Defender né altri strumenti di protezione di Windows. Le 
 
 ## Compilazione dai sorgenti
 
-Avvia `Test_Freelder.cmd` (51 controlli previsti, `Failures: 0`), `Build_Freelder.cmd` e `Verify_Freelder.cmd`. In alternativa esegui `Package_Freelder.cmd`: esegue le tre procedure e genera il pacchetto portatile e il checksum nella cartella `dist`. Non distribuire i file se una procedura fallisce.
+Avvia `Test_Freelder.cmd` (96 controlli previsti, `Failures: 0`), `Build_Freelder.cmd` e `Verify_Freelder.cmd`. In alternativa esegui `Package_Freelder.cmd`: esegue le tre procedure e genera il pacchetto portatile e il checksum nella cartella `dist`. Non distribuire i file se una procedura fallisce.
 
 Per le verifiche manuali usa esclusivamente dati di prova e consulta `TEST_MANUALI.txt`. Non servono librerie esterne.
 

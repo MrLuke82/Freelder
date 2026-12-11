@@ -3,6 +3,8 @@ using System.IO;
 using System.Diagnostics;
 using System.Threading;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Drawing;
 
 namespace FreelderApp
 {
@@ -41,15 +43,33 @@ namespace FreelderApp
             string resolved; bool directory; int error;
             return NativePath.TryResolve(path, out resolved, out directory, out error);
         }
+        [STAThread]
         private static void Main(string[] args)
         {
             if (args.Length == 1 && args[0] == "--child") { System.Threading.Thread.Sleep(30000); return; }
+            try
+            {
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                Run();
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                Console.WriteLine("FAIL: Unhandled test exception: " + ex);
+            }
+            Console.WriteLine("Failures: " + failures);
+            Environment.ExitCode = failures == 0 ? 0 : 1;
+        }
+        private static void Run()
+        {
             var assembly = typeof(Program).Assembly;
-            Check(assembly.GetName().Version.ToString() == "0.3.0.0", "Assembly version 0.3.0.0");
+            Check(assembly.GetName().Version.ToString() == "0.3.4.0", "Assembly version 0.3.4.0");
             var product = (System.Reflection.AssemblyProductAttribute)Attribute.GetCustomAttribute(assembly, typeof(System.Reflection.AssemblyProductAttribute));
             Check(product != null && product.Product == "Freelder", "Assembly product metadata");
             var info = (System.Reflection.AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(assembly, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
-            Check(info != null && info.InformationalVersion == "0.3.0", "Assembly informational version");
+            Check(info != null && info.InformationalVersion == "0.3.4", "Assembly informational version");
             string exact;
             Check(NativePath.TryExactPath(@"C:\test\file. ", out exact) && exact == @"\\?\C:\test\file. ", "Preserve trailing dot and space");
             Check(NativePath.TryExactPath(@"\\server\share\file", out exact) && exact == @"\\?\UNC\server\share\file", "UNC path");
@@ -132,8 +152,10 @@ namespace FreelderApp
             }
             RunPerformanceTests();
             RunLanguageTests();
-            Console.WriteLine("Failures: " + failures);
-            Environment.ExitCode = failures == 0 ? 0 : 1;
+            RunPickerTests();
+            RunPickerInputTests();
+            DiagnoseReportedFolder();
+            RunPickerUiTests();
         }
         private static void RunPerformanceTests()
         {
@@ -181,7 +203,7 @@ namespace FreelderApp
                 var again = TargetScanner.Scan(root, CancellationToken.None, null);
                 Check(again.FilesScanned == 2 && File.ReadAllText(file) == "one", "Rescan works and files are unchanged");
                 string report = ScanReport.Format(root, "Completata", "test", new ScanProgress(scan, 100), scan, TimeSpan.Zero);
-                Check(report.Contains("Freelder 0.3.0") && report.Contains("File analizzati: 2") && report.Contains("Cartelle analizzate: 2") && report.Contains(root), "Report includes version, path and counts");
+                Check(report.Contains("Freelder 0.3.4") && report.Contains("File analizzati: 2") && report.Contains("Cartelle analizzate: 2") && report.Contains(root), "Report includes version, path and counts");
                 string partial = ScanReport.Format(root, "Annullata", "test", null, null, TimeSpan.Zero);
                 Check(partial.Contains("Annullata") && !partial.Contains("Accesso DELETE radice"), "Cancelled report does not imply a verified result");
             }
@@ -207,6 +229,249 @@ namespace FreelderApp
             }
             finally { Language.Select(false); }
             Check(Language.Text("Italiano", "English") == "Italiano", "Italian text selection restored");
+        }
+        private static void RunPickerTests()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "Freelder-picker-" + Guid.NewGuid().ToString("N"));
+            string file = Path.Combine(root, "locked.txt");
+            string sub = Path.Combine(root, "sub");
+            Directory.CreateDirectory(sub);
+            try
+            {
+                File.WriteAllText(file, "demo");
+                using (var stream = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    int error;
+                    string selected;
+                    var items = PathPicker.ReadEntries(root, false, out error);
+                    Check(error == 0 && items.Exists(delegate(NativePath.Entry entry) { return !entry.IsDirectory && NativePath.ToDisplayPath(entry.Path) == file; }), "Picker lists exclusively locked file");
+                    Check(PathPicker.TrySelect(file, false, out selected, out error) && NativePath.ToDisplayPath(selected) == file, "Picker accepts exclusively locked file");
+                    var scan = TargetScanner.Scan(selected, CancellationToken.None, null);
+                    Check(!PathPicker.TrySelect(file, true, out selected, out error), "Folder picker rejects file");
+                    Check(scan.ResolveError == 0 && scan.FilesScanned == 1 && scan.RootDeleteState == DeleteProbeState.SharingViolation, "Selected exclusive file can be scanned");
+                }
+                int e;
+                string exact;
+                Check(PathPicker.TrySelect(sub, true, out exact, out e) && NativePath.ToDisplayPath(exact) == sub, "Picker accepts folder");
+                Check(!PathPicker.TrySelect(sub, false, out exact, out e), "File picker rejects folder");
+                Check(!PathPicker.TrySelect(Path.Combine(root, "missing.txt"), false, out exact, out e), "Picker rejects missing file");
+                Check(!PathPicker.TrySelect(@"C:\a\..\b", false, out exact, out e), "Picker rejects unsafe path");
+                Check(PathPicker.ReadEntries(root, true, out e).Count == 1 && e == 0, "Folder picker filters files");
+                Check(PathPicker.ParentOf(@"C:\one") == @"C:\" && PathPicker.ParentOf(@"C:\") == null && PathPicker.ParentOf(@"\\server\share") == null && PathPicker.ParentOf(@"\\server\share\sub") == @"\\server\share", "Picker parent navigation respects roots");
+                string withSlash = root + "\\";
+                bool navigate;
+                Check(PathPicker.ReadEntries(withSlash, false, out e).Count == 2 && e == 0, "Picker lists folder with trailing separator");
+                Check(PathPicker.ResolveAction(withSlash, false, true, out exact, out navigate, out e) && navigate && NativePath.ToDisplayPath(exact) == root, "Go navigates typed folder with trailing separator");
+                Check(PathPicker.ResolveAction(withSlash, false, false, out exact, out navigate, out e) && navigate && NativePath.ToDisplayPath(exact) == root, "Scan file navigates typed folder instead of rejecting it");
+                Check(PathPicker.ResolveAction(sub + "\\", true, false, out exact, out navigate, out e) && !navigate && NativePath.ToDisplayPath(exact) == sub, "Scan folder accepts trailing separator");
+                Check(PathPicker.ResolveAction(sub + "\\", true, true, out exact, out navigate, out e) && navigate, "Go navigates in folder picker");
+                Check(!PathPicker.ResolveAction(file + "\\", false, false, out exact, out navigate, out e), "File with trailing separator is not silently selected");
+                Check(!PathPicker.ResolveAction(root + "\\\\", false, true, out exact, out navigate, out e), "Picker rejects repeated trailing separators");
+                Check(PathPicker.ResolveAction(@"\\?\" + withSlash, false, true, out exact, out navigate, out e) && navigate && NativePath.ToDisplayPath(exact) == root, "Extended folder path with trailing separator");
+                Check(PathPicker.ResolveAction(root, false, false, out exact, out navigate, out e) && navigate, "Scan file navigates folder without separator");
+                using (var stream = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Check(PathPicker.ResolveAction(file, false, true, out exact, out navigate, out e) && !navigate && NativePath.ToDisplayPath(exact) == file, "Go accepts exclusively locked file");
+                    Check(PathPicker.ResolveAction(file, false, false, out exact, out navigate, out e) && !navigate && NativePath.ToDisplayPath(exact) == file, "Scan file accepts exclusively locked file");
+                }
+            }
+            finally { Directory.Delete(root, true); }
+        }
+        private static void RunPickerInputTests()
+        {
+            string exact, display;
+            bool trailing;
+            const string demo = @"C:\Users\Public\Documents\Freelder-Demo";
+            Check(PathPicker.TryPrepareInput(demo + "\\", out exact, out display, out trailing) && trailing && display == demo, "Prepare reported demo folder with trailing separator");
+            Check(PathPicker.TryPrepareInput("\"" + demo + "\\\"", out exact, out display, out trailing) && trailing && display == demo, "Prepare quoted demo folder");
+            Check(PathPicker.TryPrepareInput(demo + "\r\n", out exact, out display, out trailing) && !trailing && display == demo, "Prepare pasted line ending");
+            Check(PathPicker.TryPrepareInput(@"\\?\" + demo + "\\", out exact, out display, out trailing) && trailing && display == demo, "Prepare extended demo folder");
+            Check(PathPicker.TryPrepareInput(@"C:\test\file. ", out exact, out display, out trailing) && display == @"C:\test\file. " && !PathPicker.IsOrdinaryPath(display), "Keep anomalous file on exact native path");
+            Check(!PathPicker.TryPrepareInput(@"\\?\GLOBALROOT\Device\HarddiskVolume1\", out exact, out display, out trailing) && !PathPicker.TryPrepareInput(@"C:\a\..\b", out exact, out display, out trailing), "Reject unsafe namespace and traversal");
+            Check(!PathPicker.IsOrdinaryPath(@"C:\test\CON.txt") && !PathPicker.IsOrdinaryPath(@"C:\test\COM1") && !PathPicker.IsOrdinaryPath(@"C:\test\folder.\file"), "No ordinary fallback for aliases and anomalous components");
+            Check(PathPicker.IsOrdinaryPath(demo) && PathPicker.IsOrdinaryPath(@"C:\"), "Ordinary Windows directory recognized");
+        }
+
+        private static DialogResult RunModal(Form form, Func<bool> step)
+        {
+            Exception failure = null;
+            Stopwatch clock = Stopwatch.StartNew();
+            using (var timer = new System.Windows.Forms.Timer())
+            {
+                timer.Interval = 50;
+                timer.Tick += delegate
+                {
+                    timer.Stop();
+                    try
+                    {
+                        if (clock.ElapsedMilliseconds > 15000)
+                            throw new TimeoutException("Timed out waiting for GUI test step: " + form.Text);
+                        if (step())
+                        {
+                            if (form.DialogResult == DialogResult.None) form.DialogResult = DialogResult.Cancel;
+                        }
+                        else timer.Start();
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = ex;
+                        form.DialogResult = DialogResult.Cancel;
+                    }
+                };
+                form.Shown += delegate { timer.Start(); };
+                DialogResult result;
+                try { result = form.ShowDialog(); }
+                finally { timer.Stop(); }
+                if (failure != null) throw new InvalidOperationException("GUI test failed: " + form.Text, failure);
+                return result;
+            }
+        }
+
+        private static bool ButtonFits(Button button)
+        {
+            for (Control current = button; current.Parent != null; current = current.Parent)
+                if (!current.Parent.ClientRectangle.Contains(current.Bounds)) return false;
+            Size text = TextRenderer.MeasureText(button.Text, button.Font);
+            return button.ClientSize.Width >= text.Width && button.ClientSize.Height >= text.Height;
+        }
+
+        private static bool AllButtonsFit(Control root)
+        {
+            Button b = root as Button;
+            if (b != null && !ButtonFits(b)) return false;
+            foreach (Control child in root.Controls) if (!AllButtonsFit(child)) return false;
+            return true;
+        }
+
+        private static T FindControl<T>(Control root, string name) where T : Control
+        {
+            return (T)root.Controls.Find(name, true)[0];
+        }
+
+        private static bool HasRow(ListView entries, string name)
+        {
+            foreach (ListViewItem row in entries.Items) if (row.Text == name) return true;
+            return false;
+        }
+
+        private static void RunPickerUiTests()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "Freelder-ui-" + Guid.NewGuid().ToString("N"));
+            string demo = Path.Combine(root, "Freelder-Demo");
+            string file = Path.Combine(demo, "locked-demo.txt");
+            Directory.CreateDirectory(demo);
+            bool previous = Language.IsEnglish;
+            try
+            {
+                File.WriteAllText(file, "demo");
+                foreach (bool english in new[] { false, true })
+                {
+                    Language.Select(english);
+                    string suffix = english ? " (EN)" : " (IT)";
+                    Console.WriteLine("INFO: File picker modal test" + suffix);
+                    using (var stream = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    using (var picker = new PathPicker(false, root))
+                    {
+                        var go = FindControl<Button>(picker, "goButton");
+                        var box = FindControl<TextBox>(picker, "pathBox");
+                        var list = FindControl<ListView>(picker, "entries");
+                        var select = FindControl<Button>(picker, "selectButton");
+                        int stage = 0;
+                        DialogResult result = RunModal(picker, delegate
+                        {
+                            if (!go.Enabled) return false;
+                            if (stage == 0)
+                            {
+                                Check(HasRow(list, "Freelder-Demo"), "Picker window opens with directory list" + suffix);
+                                picker.Size = picker.MinimumSize;
+                                picker.PerformLayout();
+                                stage = 1;
+                                return false;
+                            }
+                            if (stage == 1)
+                            {
+                                Check(AllButtonsFit(picker), "Picker buttons fit at minimum size" + suffix);
+                                box.Text = demo + "\\";
+                                go.PerformClick();
+                                stage = 2;
+                                return false;
+                            }
+                            if (stage == 2)
+                            {
+                                Check(box.Text == demo && HasRow(list, "locked-demo.txt") && !HasRow(list, "Freelder-Demo"), "Go button navigates typed folder and refreshes listing" + suffix);
+                                foreach (ListViewItem row in list.Items)
+                                    if (row.Text == "locked-demo.txt") { row.Selected = true; row.Focused = true; break; }
+                                stage = 3;
+                                return false;
+                            }
+                            Check(box.Text == file, "Selecting locked file row updates full path" + suffix);
+                            select.PerformClick();
+                            return true;
+                        });
+                        Check(result == DialogResult.OK && picker.SelectedPath != null && NativePath.ToDisplayPath(picker.SelectedPath) == file, "Scan file button accepts exclusively locked path" + suffix);
+                    }
+                    Console.WriteLine("INFO: File picker disposed" + suffix);
+                    Console.WriteLine("INFO: Folder picker modal test" + suffix);
+                    using (var picker = new PathPicker(true, root))
+                    {
+                        var go = FindControl<Button>(picker, "goButton");
+                        var box = FindControl<TextBox>(picker, "pathBox");
+                        var select = FindControl<Button>(picker, "selectButton");
+                        DialogResult result = RunModal(picker, delegate
+                        {
+                            if (!go.Enabled) return false;
+                            Check(HasRow(FindControl<ListView>(picker, "entries"), "Freelder-Demo"), "Folder picker loads" + suffix);
+                            box.Text = demo + "\\";
+                            select.PerformClick();
+                            return true;
+                        });
+                        Check(result == DialogResult.OK && picker.SelectedPath != null && NativePath.ToDisplayPath(picker.SelectedPath) == demo, "Scan folder button accepts typed folder with separator" + suffix);
+                    }
+                    Console.WriteLine("INFO: Folder picker disposed" + suffix);
+                    Console.WriteLine("INFO: Main window layout test" + suffix);
+                    using (var main = new MainForm())
+                    {
+                        int stage = 0;
+                        RunModal(main, delegate
+                        {
+                            if (stage++ == 0)
+                            {
+                                main.Size = main.MinimumSize;
+                                main.PerformLayout();
+                                return false;
+                            }
+                            Check(AllButtonsFit(main), "Main window buttons fit at minimum size" + suffix);
+                            return true;
+                        });
+                    }
+                    Console.WriteLine("INFO: Main window disposed" + suffix);
+                }
+            }
+            catch (Exception ex) { failures++; Console.WriteLine("FAIL: UI regression: " + ex); }
+            finally { Language.Select(previous); Directory.Delete(root, true); }
+        }
+        private static void DiagnoseReportedFolder()
+        {
+            const string demo = @"C:\Users\Public\Documents\Freelder-Demo";
+            string exact, display;
+            bool trailing, directory, navigate;
+            int error;
+            bool syntax = PathPicker.TryPrepareInput(demo + "\\", out exact, out display, out trailing);
+            Console.WriteLine("INFO: Reported path syntax: " + syntax + "; trailing separator: " + trailing);
+            bool exists = Directory.Exists(demo);
+            Console.WriteLine("INFO: Reported folder exists (standard lookup): " + exists);
+            bool native = NativePath.TryResolve(demo, out exact, out directory, out error);
+            Console.WriteLine("INFO: Reported folder native metadata: " + native + "; directory: " + directory + "; Win32: " + error);
+            bool route = PathPicker.ResolveAction(demo + "\\", false, true, out exact, out navigate, out error);
+            Console.WriteLine("INFO: Reported folder Go: " + route + "; navigate: " + navigate + "; Win32: " + error);
+            if (!exists) return;
+            var items = PathPicker.ReadEntries(demo + "\\", false, out error);
+            Console.WriteLine("INFO: Reported folder listing: " + items.Count + "; Win32: " + error);
+            if (!route || !navigate || error != 0)
+            {
+                failures++;
+                Console.WriteLine("FAIL: Reported folder exists but cannot be navigated");
+            }
         }
         private static int failuresDummy;
     }

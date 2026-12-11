@@ -1,4 +1,4 @@
-FREELDER 0.3.0 - Verifica Windows e pubblicazione
+FREELDER 0.3.4 - Verifica Windows e pubblicazione
 
 1. Esegui Test_Freelder.cmd e verifica Failures: 0.
 2. Compila tramite Build_Freelder.cmd.
