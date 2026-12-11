@@ -1,14 +1,36 @@
 # Freelder
 
+![Freelder icon](Freelder.png)
+
+**Free your files. Take back control.**
+
+[![Latest release](https://img.shields.io/github/v/release/MrLuke82/Freelder)](https://github.com/MrLuke82/Freelder/releases/latest) [![Windows build and tests](https://github.com/MrLuke82/Freelder/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/MrLuke82/Freelder/actions/workflows/windows.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Platform: Windows](https://img.shields.io/badge/platform-Windows-blue.svg)
+
 Utility Windows leggera per analizzare file e cartelle bloccati, individuare i processi associati e risolvere problemi di accesso al filesystem.
 
 [English](README.md) · [Novità](CHANGELOG.md)
 
 ## Download e utilizzo
 
-Scarica dalla sezione Releases del repository `Freelder-0.3.4-Windows.zip` e `SHA256SUMS.txt`. Estrai lo ZIP e avvia `Freelder.exe` normalmente. Sono richiesti Windows 10/11 e .NET Framework 4.x. Non è necessario installare il programma né creare un account.
+[![Scarica Freelder](https://img.shields.io/badge/Scarica-Freelder-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MrLuke82/Freelder/releases/latest)
+
+Scarica dalla [versione più recente](https://github.com/MrLuke82/Freelder/releases/latest) `Freelder-0.3.4-Windows.zip` e `SHA256SUMS.txt`. Estrai lo ZIP e avvia `Freelder.exe` normalmente. Sono richiesti Windows 10/11 e .NET Framework 4.x. Non è necessario installare il programma né creare un account.
 
 Trascina un file o una cartella nella finestra, oppure usa i selettori interni bilingue: consentono di scegliere anche i file in uso senza aprirne il contenuto. Esamina i risultati e gli eventuali avvisi. LIBERA! propone la chiusura normale delle applicazioni e, con una conferma distinta, l'eventuale terminazione. Per eliminare definitivamente un singolo file verificato, usa il menu contestuale. Il pulsante della lingua permette di passare all'inglese o all'italiano dopo aver riaperto Freelder.
+
+## Screenshot
+
+Freelder 0.3.4 su Windows, con un file di prova mantenuto aperto da Python.
+
+| 1. Finestra principale | 2. Selettore dei file |
+| --- | --- |
+| ![Finestra principale di Freelder](screenshots/01-main-window.webp) | ![Selettore con il file di prova](screenshots/02-file-picker.webp) |
+
+| 3. Blocco individuato | 4. File sbloccato |
+| --- | --- |
+| ![Python individuato come processo responsabile](screenshots/03-lock-detected.webp) | ![Nessun blocco rilevato e menu di eliminazione](screenshots/04-lock-released.webp) |
+
+L'ultima immagine mostra il file senza blocchi rilevati, non la sua eliminazione. L'eliminazione è un'operazione distinta e definitiva.
 
 ## Sicurezza
 
