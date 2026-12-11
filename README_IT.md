@@ -1,0 +1,25 @@
+# Freelder
+
+Utility Windows leggera per analizzare file e cartelle bloccati, individuare i processi associati e risolvere problemi di accesso al filesystem.
+
+[English](README.md) · [Novità](CHANGELOG.md)
+
+## Download e utilizzo
+
+Dopo la pubblicazione, scarica dalla sezione Releases del repository `Freelder-0.3.0-Windows.zip` e `SHA256SUMS.txt`. Estrai lo ZIP e avvia `Freelder.exe` normalmente. Sono richiesti Windows 10/11 e .NET Framework 4.x. Non è necessario installare il programma né creare un account.
+
+Trascina un file o una cartella nella finestra, oppure usa i pulsanti di selezione. Esamina i risultati e gli eventuali avvisi. LIBERA! propone la chiusura normale delle applicazioni e, con una conferma distinta, l'eventuale terminazione. Per eliminare definitivamente un singolo file verificato, usa il menu contestuale. Il pulsante della lingua permette di passare all'inglese o all'italiano dopo aver riaperto Freelder.
+
+## Sicurezza
+
+Salva il lavoro prima di chiudere processi. L'eliminazione non usa il cestino e non è prevista la cancellazione delle cartelle. L'analisi può essere incompleta; i blocchi possono cambiare. Le directory reparse point non vengono attraversate. L'eliminazione dei file di sola lettura dipende dal filesystem. I risultati annullati non consentono operazioni distruttive. Alcune chiamate native possono ritardare l'annullamento. I report possono contenere percorsi locali e nomi dei processi: controllali prima di condividerli.
+
+Freelder non modifica Defender né altri strumenti di protezione di Windows. Le compilazioni non firmate possono essere analizzate da Windows. Non ignorare eventuali segnalazioni di minacce. Il controllo SHA-256 verifica l'integrità rispetto all'impronta pubblicata, non la sicurezza del software.
+
+## Compilazione dai sorgenti
+
+Avvia `Test_Freelder.cmd` (51 controlli previsti, `Failures: 0`), `Build_Freelder.cmd` e `Verify_Freelder.cmd`. In alternativa esegui `Package_Freelder.cmd`: esegue le tre procedure e genera il pacchetto portatile e il checksum nella cartella `dist`. Non distribuire i file se una procedura fallisce.
+
+Per le verifiche manuali usa esclusivamente dati di prova e consulta `TEST_MANUALI.txt`. Non servono librerie esterne.
+
+Licenza MIT: vedi `LICENSE`.

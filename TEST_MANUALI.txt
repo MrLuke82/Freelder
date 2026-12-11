@@ -1,0 +1,54 @@
+FREELDER 0.3.0 - Checklist Windows
+Eseguire prima Test_Freelder.cmd. Usare esclusivamente file di prova,
+mai documenti importanti o processi di sistema. Non avviare come amministratore.
+
+[ ] Il report automatico termina con Failures: 0 e codice esito 0.
+[ ] Build_Freelder.cmd termina con OK; il titolo mostra 0.3.0.
+[ ] Trascina un file di prova su diversi punti della finestra; appare nella lista.
+[ ] Trascina una cartella di prova; scansione e nuovo scan funzionano.
+[ ] Apri un file di prova con un programma che ne impedisce la cancellazione;
+    analizza. Il blocco compare, se il processo e' identificabile.
+[ ] Premi LIBERA!, scegli No: nessun processo viene chiuso.
+[ ] Ripeti con il solo programma di prova, dopo aver salvato tutto, e verifica
+    la chiusura normale. Se compare il secondo dialogo, No deve essere predefinito.
+[ ] File sbloccato: menu contestuale, No lascia il file intatto.
+[ ] Su un file di prova, conferma Si: il file deve sparire o deve essere mostrata
+    la richiesta accettata da verificare. Non deve essere toccato alcun altro file.
+[ ] Prova una cartella con una junction di test (se disponibile): la junction
+    deve risultare saltata, senza scansione ricorsiva della destinazione.
+[ ] Verifica un file fantasma gia' noto solo se non contiene dati importanti.
+    Nessun nome simile deve essere eliminato.
+[ ] Verifica la stabilita' con scansione e annullamento delle conferme.
+
+In caso di errore inviare Freelder-Test-Report.txt e descrizione del test.
+I test automatici creano una directory temporanea univoca e un processo figlio
+proprio, che viene terminato per la pulizia; non toccano documenti dell'utente.
+
+PROVE AGGIUNTIVE 0.2.5 (solo dati temporanei)
+[ ] Analizza una cartella con molte sottocartelle e file innocui: la finestra
+    si puo' spostare e ridimensionare; i contatori aumentano.
+[ ] INTERROMPI durante l'analisi: attendi conferma di annullamento; LIBERA!
+    e l'eliminazione non sono disponibili, la lista e' vuota.
+[ ] Ripeti l'analisi: i contatori ripartono da zero, la barra termina al 100%.
+[ ] Verifica che il trascinamento e SFOGLIA non sostituiscano la scansione in corso.
+[ ] REPORT: No non crea file; Si crea il TXT sul Desktop con stato e contatori.
+[ ] Chiudi durante scansione: la finestra si chiude dopo la pulizia del worker.
+[ ] Verifica che la scansione di un singolo file mostri 1 file e 0 cartelle.
+[ ] Ridimensiona alla dimensione minima e verifica che i pulsanti non si sovrappongano.
+
+PROVE AGGIUNTIVE 0.2.6
+[ ] Esegui i test: Failures: 0 (51 controlli in un percorso di test completo).
+[ ] Compila e avvia normalmente da una sessione non elevata: nessuna richiesta
+    di elevazione dovuta al manifest. Non disabilitare le protezioni Windows.
+[ ] Verify_Freelder.cmd: Product Freelder, File version 0.3.0.0, SHA256
+    di 64 cifre esadecimali e stato firma (NotSigned se non firmato).
+[ ] Se compare un avviso, acquisisci schermata e controlla Cronologia
+    protezione. Non autorizzare un file segnalato come minaccia.
+
+PROVE AGGIUNTIVE 0.2.7 / 0.3.0
+[ ] Avvia Freelder.exe per la prima volta e annota eventuali avvisi Windows.
+[ ] Premi English (o Italiano), chiudi e riapri; verifica la nuova lingua.
+[ ] Ripeti in entrambe le lingue: analisi, annullamento, report e conferme No.
+[ ] Verifica la persistenza della scelta dopo la chiusura e la nuova icona.
+[ ] Ridimensiona alla dimensione minima e controlla che i testi siano leggibili.
+[ ] Se compare un avviso, acquisisci schermata; non modificare le protezioni.

@@ -1,0 +1,28 @@
+FREELDER 0.3.0 - Verifica Windows e pubblicazione
+
+1. Esegui Test_Freelder.cmd e verifica Failures: 0.
+2. Compila tramite Build_Freelder.cmd.
+3. Esegui Verify_Freelder.cmd per ottenere il report locale. NotSigned e' lo
+   stato previsto per una compilazione non firmata; non indica un malware,
+   ma nemmeno certifica la sicurezza. SHA-256 identifica i byte del file.
+4. Apri Sicurezza di Windows > Protezione da virus e minacce > Cronologia
+   protezione. Se appare una notifica, annota il testo esatto, il nome della
+   minaccia (se presente) e l'azione. Non forzare l'avvio in caso di rilevamento.
+5. Se l'analisi conferma un sospetto falso positivo, sottoponi l'eseguibile
+   a Microsoft come sviluppatore: https://www.microsoft.com/en-us/wdsi/filesubmission
+   La procedura non garantisce accettazione o reputazione SmartScreen.
+6. Prima del rilascio pubblico: compilazione e test su Windows, revisione del
+   codice e delle licenze, eventuale firma Authenticode con certificato attendibile
+   intestato al vero editore; verifica della firma e calcolo SHA-256 DOPO la firma.
+   Non usare un certificato auto-firmato per simulare una firma attendibile.
+   Pubblica gli hash del file finale, non di una compilazione precedente.
+
+Non disattivare Defender, non inserire eccezioni e non modificare SmartScreen.
+Una scansione preventiva normale non e' un errore e non va impedita.
+La firma digitale verifica provenienza e integrita', non l'assenza di malware.
+Non e' possibile garantire assenza di notifiche o sicurezza assoluta.
+
+Riferimenti Microsoft:
+https://learn.microsoft.com/it-it/windows/win32/secbp/running-with-administrator-privileges
+https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation
+https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-false-positives-negatives
